@@ -204,7 +204,10 @@ def assert_json_object_structure(
                 "run_agent_step",
                 "setup_agent",
             }
-            if agent in {"ReActAgent", "FunctionAgent"} and step in workflow_steps:
+            if (
+                agent in {"ReActAgent", "FunctionAgent"}
+                and step in workflow_steps
+            ):
                 span_name = f"BaseWorkflowAgent.{step}"
         return (span_type, span_name)
 
