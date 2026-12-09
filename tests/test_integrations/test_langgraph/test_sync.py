@@ -6,12 +6,15 @@ All synchronous tests using .invoke() and .stream()
 import os
 import pytest
 from uuid import uuid4
-from langchain_core.messages import HumanMessage
+from langchain_core.messages import AIMessage, HumanMessage
+from langchain_core.outputs import ChatGeneration, ChatResult
+from langchain_openai import ChatOpenAI
 from deepeval.integrations.langchain import CallbackHandler
 from tests.test_integrations.utils import (
     assert_trace_json,
     generate_trace_json,
     is_generate_mode,
+    load_trace_data,
 )
 
 pytestmark = pytest.mark.flaky(reruns=3, reruns_delay=2)
@@ -338,8 +341,49 @@ class TestParallelToolsApp:
         assert len(result["messages"]) > 0
 
     @trace_test("langgraph_parallel_mixed_schema.json")
-    def test_parallel_mixed_tools(self):
-        """Test parallel execution of different tool types."""
+    def test_parallel_mixed_tools(self, monkeypatch):
+        """Test the trace for a fixed sequence of mixed tool calls."""
+        recorded_trace = load_trace_data(
+            os.path.join(_schemas_dir, "langgraph_parallel_mixed_schema.json")
+        )
+        responses = iter(
+            zip(
+                (
+                    message["parts"]
+                    for message in recorded_trace["output"]["messages"]
+                    if message["role"] == "assistant"
+                ),
+                reversed(recorded_trace["llmSpans"]),
+                strict=True,
+            )
+        )
+
+        def replay_response(_model, *_args, **_kwargs):
+            parts, span = next(responses)
+            input_tokens = span["inputTokenCount"]
+            output_tokens = span["outputTokenCount"]
+            reply = AIMessage(
+                content="".join(
+                    part["content"] for part in parts if part["type"] == "text"
+                ),
+                tool_calls=[
+                    {
+                        "name": part["name"],
+                        "args": part["arguments"],
+                        "id": part["id"],
+                    }
+                    for part in parts
+                    if part["type"] == "tool_call"
+                ],
+                usage_metadata={
+                    "input_tokens": input_tokens,
+                    "output_tokens": output_tokens,
+                    "total_tokens": input_tokens + output_tokens,
+                },
+            )
+            return ChatResult(generations=[ChatGeneration(message=reply)])
+
+        monkeypatch.setattr(ChatOpenAI, "_generate", replay_response)
         callback = CallbackHandler(
             name="langgraph-parallel-mixed",
             tags=["langgraph", "parallel", "mixed"],

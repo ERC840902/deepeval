@@ -1,13 +1,10 @@
-import asyncio
 import pytest
 from openai import AsyncOpenAI
 from deepeval.tracing import trace
 from deepeval.prompt import Prompt
 from deepeval.tracing.trace_context import LlmSpanContext
-from tests.test_integrations.utils import assert_trace_json, generate_trace_json
+from tests.test_integrations.utils import assert_trace_json
 import os
-
-client = AsyncOpenAI()
 
 prompt = Prompt(alias="asd")
 prompt._version = "00.00.01"
@@ -21,10 +18,11 @@ _current_dir = os.path.dirname(os.path.abspath(__file__))
     json_path=os.path.join(_current_dir, "test_async_openai_without_trace.json")
 )
 async def test_async_openai_without_trace():
-    await client.chat.completions.create(
-        model="gpt-4o",
-        messages=[{"role": "user", "content": "Hello, how are you?"}],
-    )
+    async with AsyncOpenAI() as client:
+        await client.chat.completions.create(
+            model="gpt-4o",
+            messages=[{"role": "user", "content": "Hello, how are you?"}],
+        )
 
 
 @pytest.mark.skip
@@ -40,19 +38,21 @@ async def test_async_openai_with_trace():
         user_id="test_user_id_1",
         thread_id="test_thread_id_1",
     ):
-        await client.chat.completions.create(
-            model="gpt-4o",
-            messages=[{"role": "user", "content": "Hello, how are you?"}],
-        )
+        async with AsyncOpenAI() as client:
+            await client.chat.completions.create(
+                model="gpt-4o",
+                messages=[{"role": "user", "content": "Hello, how are you?"}],
+            )
 
 
 @pytest.mark.skip
 async def test_async_response_create_without_trace():
-    await client.responses.create(
-        model="gpt-4o",
-        instructions="You are a helpful assistant. Always generate a string response.",
-        input="Hello, how are you?",
-    )
+    async with AsyncOpenAI() as client:
+        await client.responses.create(
+            model="gpt-4o",
+            instructions="You are a helpful assistant. Always generate a string response.",
+            input="Hello, how are you?",
+        )
 
 
 @assert_trace_json(
@@ -72,11 +72,12 @@ async def test_async_response_create_with_trace():
         user_id="test_user_id_1",
         thread_id="test_thread_id_1",
     ):
-        await client.responses.create(
-            model="gpt-4o",
-            instructions="You are a helpful assistant. Always generate a string response.",
-            input="Hello, how are you?",
-        )
+        async with AsyncOpenAI() as client:
+            await client.responses.create(
+                model="gpt-4o",
+                instructions="You are a helpful assistant. Always generate a string response.",
+                input="Hello, how are you?",
+            )
 
 
 async def generate_all_json_dumps():

@@ -62,10 +62,10 @@ jobs:
         run: poetry install --no-interaction --only main
 
       #----------------------------------------------
-      #    Install Pillow for PIL, mcp[cli], numpy and onnxruntime
+      #    Install metric test dependencies and provider SDKs for error fixtures
       #----------------------------------------------
       - name: Install metric dependencies
-        run: poetry run pip install Pillow mcp["cli"] numpy onnxruntime
+        run: poetry run pip install Pillow mcp["cli"] numpy onnxruntime anthropic "google-genai>=1.9,<2"
 
       #----------------------------------------------
       #              run test suite

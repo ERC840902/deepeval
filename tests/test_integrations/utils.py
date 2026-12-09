@@ -189,6 +189,26 @@ def assert_json_object_structure(
             return (None, None)
         span_type = span_dict.get("type", span_dict.get("spanType", ""))
         span_name = span_dict.get("name", "")
+        # LlamaIndex can label inherited workflow steps with the agent class.
+        if (
+            span_type == "base"
+            and span_dict.get("integration") == "LlamaIndex"
+            and isinstance(span_name, str)
+        ):
+            agent, _, step = span_name.partition(".")
+            workflow_steps = {
+                "aggregate_tool_results",
+                "call_tool",
+                "init_run",
+                "parse_agent_output",
+                "run_agent_step",
+                "setup_agent",
+            }
+            if (
+                agent in {"ReActAgent", "FunctionAgent"}
+                and step in workflow_steps
+            ):
+                span_name = f"BaseWorkflowAgent.{step}"
         return (span_type, span_name)
 
     def _match_unordered_lists(

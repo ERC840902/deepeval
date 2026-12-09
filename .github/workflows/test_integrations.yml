@@ -216,7 +216,7 @@ jobs:
         run: |
           poetry install --no-interaction --no-root --only main
           poetry install --with integrations
-          poetry run pip install -U openai-agents
+          poetry run pip install -U openai-agents openinference-instrumentation-openai-agents
 
       - name: Run OpenAI Agents Tests
         if: ${{ env.OPENAI_API_KEY != '' }}
