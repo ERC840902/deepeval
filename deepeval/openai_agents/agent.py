@@ -35,4 +35,7 @@ class DeepEvalAgent(BaseAgent[TContext], Generic[TContext]):
     agent_metric_collection: str = None
 
     def __post_init__(self):
+        initialize_agent = getattr(super(), "__post_init__", None)
+        if initialize_agent is not None:
+            initialize_agent()
         patch_default_agent_runner_get_model()
