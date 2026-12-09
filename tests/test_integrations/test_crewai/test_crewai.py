@@ -76,6 +76,7 @@ def test_crewai():
         role="Weather Reporter",
         goal="Provide accurate and helpful weather information to users.",
         backstory="An experienced meteorologist who loves helping people plan their day with accurate weather reports.",
+        llm=LLM(model="gpt-5-nano"),
         tools=[get_weather],
         verbose=True,
     )
