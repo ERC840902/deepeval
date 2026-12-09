@@ -442,8 +442,14 @@ class TestStandaloneMetrics:
 
 
 class TestIntegrations:
-    def test_an_integration_is_reported_once_per_process(self, backend):
+    def test_an_integration_is_reported_once_per_process(
+        self, backend, monkeypatch
+    ):
+        from deepeval.telemetry import client as client_mod
         from deepeval.tracing.integrations import Integration
+
+        # Integration modules may already have registered during collection.
+        monkeypatch.setattr(client_mod, "_installed_integrations", set())
 
         for _ in range(3):
             with telemetry.capture_tracing_integration(Integration.LANGCHAIN):
