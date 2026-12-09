@@ -3,7 +3,7 @@
   "baseSpans": [
     {
       "uuid": "713ddf683cb8fca2",
-      "name": "BaseWorkflowAgent.parse_agent_output",
+      "name": "ReActAgent.parse_agent_output",
       "status": "SUCCESS",
       "type": "base",
       "parentUuid": "303028591e590ad0",
@@ -13,7 +13,7 @@
     },
     {
       "uuid": "1fc831cbc7f77d4b",
-      "name": "BaseWorkflowAgent.run_agent_step",
+      "name": "ReActAgent.run_agent_step",
       "status": "SUCCESS",
       "type": "base",
       "parentUuid": "303028591e590ad0",
@@ -35,7 +35,7 @@
     },
     {
       "uuid": "f2bad3280454a6c3",
-      "name": "BaseWorkflowAgent.setup_agent",
+      "name": "ReActAgent.setup_agent",
       "status": "SUCCESS",
       "type": "base",
       "parentUuid": "303028591e590ad0",
@@ -45,7 +45,7 @@
     },
     {
       "uuid": "a021de40234bbe3b",
-      "name": "BaseWorkflowAgent.aggregate_tool_results",
+      "name": "ReActAgent.aggregate_tool_results",
       "status": "SUCCESS",
       "type": "base",
       "parentUuid": "303028591e590ad0",
@@ -65,7 +65,7 @@
     },
     {
       "uuid": "10c7fbf47dcfbd06",
-      "name": "BaseWorkflowAgent.call_tool",
+      "name": "ReActAgent.call_tool",
       "status": "SUCCESS",
       "type": "base",
       "parentUuid": "303028591e590ad0",
@@ -103,7 +103,7 @@
     },
     {
       "uuid": "bbffe096c2d56d91",
-      "name": "BaseWorkflowAgent.parse_agent_output",
+      "name": "ReActAgent.parse_agent_output",
       "status": "SUCCESS",
       "type": "base",
       "parentUuid": "303028591e590ad0",
@@ -113,7 +113,7 @@
     },
     {
       "uuid": "be86bd79094d54d1",
-      "name": "BaseWorkflowAgent.run_agent_step",
+      "name": "ReActAgent.run_agent_step",
       "status": "SUCCESS",
       "type": "base",
       "parentUuid": "303028591e590ad0",
@@ -134,7 +134,7 @@
     },
     {
       "uuid": "82a7ed8330b90b78",
-      "name": "BaseWorkflowAgent.setup_agent",
+      "name": "ReActAgent.setup_agent",
       "status": "SUCCESS",
       "type": "base",
       "parentUuid": "303028591e590ad0",
@@ -144,7 +144,7 @@
     },
     {
       "uuid": "d31905bb09328064",
-      "name": "BaseWorkflowAgent.init_run",
+      "name": "ReActAgent.init_run",
       "status": "SUCCESS",
       "type": "base",
       "parentUuid": "303028591e590ad0",
