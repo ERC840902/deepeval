@@ -92,10 +92,13 @@ jobs:
         run: |
           poetry install --no-interaction --no-root --only main
           poetry install --with integrations
-          poetry run pip install "crewai==1.15.49"
 
       - name: Install Project
         run: poetry install --no-interaction --only main
+
+      - name: Install CrewAI
+        # Install after Poetry so CrewAI keeps its compatible SDK versions.
+        run: poetry run pip install "crewai==1.15.49"
 
       - name: Run CrewAI Tests
         if: ${{ env.OPENAI_API_KEY != '' }}

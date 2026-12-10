@@ -5,7 +5,6 @@ from time import monotonic
 
 class TraceTestingManager:
     test_name: Optional[str] = None
-    expected_trace_name: Optional[str] = None
     test_dict: Optional[Dict[str, Any]] = None
 
     async def wait_for_test_dict(

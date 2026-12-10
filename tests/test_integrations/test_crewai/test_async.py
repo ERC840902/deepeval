@@ -53,7 +53,7 @@ def trace_test(schema_name: str):
     if GENERATE_MODE:
         return generate_trace_json(schema_path)
     else:
-        return assert_trace_json(schema_path, match_trace_name=True)
+        return assert_trace_json(schema_path)
 
 
 class TestCrewAIAsync:

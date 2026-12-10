@@ -288,14 +288,10 @@ class TraceManager:
             if trace_testing_manager.test_name:
                 # Trace testing mode is enabled
                 # Instead posting the trace to the queue, it will be stored in this global variable
-                expected_name = trace_testing_manager.expected_trace_name
-                if expected_name is None or trace.name == expected_name:
-                    body = self.create_trace_api(trace).model_dump(
-                        by_alias=True, exclude_none=True
-                    )
-                    trace_testing_manager.test_dict = make_json_serializable(
-                        body
-                    )
+                body = self.create_trace_api(trace).model_dump(
+                    by_alias=True, exclude_none=True
+                )
+                trace_testing_manager.test_dict = make_json_serializable(body)
             # Outside these, confident-trace exports the trace's spans.
             elif self.is_evaluating:
                 if self.eval_session.mode == EvalMode.ITERATOR_ASYNC:

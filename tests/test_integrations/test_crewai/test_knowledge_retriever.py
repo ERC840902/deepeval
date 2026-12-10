@@ -13,7 +13,7 @@ _current_dir = os.path.dirname(os.path.abspath(__file__))
 json_path = os.path.join(_current_dir, "knowledge_retriever.json")
 
 
-@trace_json(json_path, match_trace_name=True)
+@trace_json(json_path)
 def test_knowledge_retriever():
     # Create a knowledge source
     content = (

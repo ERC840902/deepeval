@@ -62,7 +62,7 @@ _current_dir = os.path.dirname(os.path.abspath(__file__))
 json_path = os.path.join(_current_dir, "crewai_component.json")
 
 
-@trace_json(json_path, match_trace_name=True)
+@trace_json(json_path)
 def test_crewai_component():
     reset_crewai_instrumentation()
     trace_manager.clear_traces()
