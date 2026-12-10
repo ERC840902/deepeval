@@ -94,7 +94,7 @@ jobs:
       - name: Install CrewAI
         # Use compatible OpenTelemetry packages and wrapt for CrewAI's tracing hooks.
         run: |
-          poetry run pip install "crewai==1.15.49" "wrapt==2.5.2" \
+          poetry run pip install "crewai==1.15.49" "wrapt==2.5.2" "click<8.4" \
             "opentelemetry-instrumentation-asgi==0.67b1" \
             "opentelemetry-exporter-otlp-proto-grpc==1.46.1"
           poetry run pip check
