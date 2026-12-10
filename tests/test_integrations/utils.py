@@ -327,7 +327,9 @@ def assert_json_object_structure(
 
     def _compare(actual: Any, expected: Any, path: str = "root") -> bool:
         # Tool outputs may be serialized JSON or structured values.
-        if ".toolsCalled[" in path and path.endswith(".output"):
+        if (
+            ".toolsCalled[" in path or path.startswith("root.toolSpans[")
+        ) and path.endswith(".output"):
             try:
                 if isinstance(expected, (dict, list)) and isinstance(
                     actual, str
@@ -596,15 +598,15 @@ def _assert_trace_capture_succeeded(
     )
 
 
-def trace_json(json_path: str):
+def trace_json(json_path: str, *, match_trace_name: bool = False):
     """``generate_trace_json`` under ``GENERATE_SCHEMAS``, else
     ``assert_trace_json``."""
     if is_generate_mode():
         return generate_trace_json(json_path)
-    return assert_trace_json(json_path)
+    return assert_trace_json(json_path, match_trace_name=match_trace_name)
 
 
-def assert_trace_json(json_path: str):
+def assert_trace_json(json_path: str, *, match_trace_name: bool = False):
     """
     Decorator that tests trace data against an expected JSON file.
 
@@ -616,6 +618,7 @@ def assert_trace_json(json_path: str):
 
     Args:
         json_path: Path to the expected trace JSON file
+        match_trace_name: Capture only traces named in the fixture
 
     Raises:
         AssertionError: If the actual trace doesn't match the expected structure
@@ -629,10 +632,14 @@ def assert_trace_json(json_path: str):
             )
 
             try:
+                expected_dict = load_trace_data(json_path)
+                if match_trace_name:
+                    trace_testing_manager.expected_trace_name = expected_dict[
+                        "name"
+                    ]
                 trace_testing_manager.test_name = json_path
                 result = await func(*args, **kwargs)
                 actual_dict = await trace_testing_manager.wait_for_test_dict()
-                expected_dict = load_trace_data(json_path)
 
                 # Store trace for upload (does not mutate)
                 _store_trace_for_upload(actual_dict)
@@ -646,6 +653,7 @@ def assert_trace_json(json_path: str):
             finally:
                 trace_testing_manager.test_name = None
                 trace_testing_manager.test_dict = None
+                trace_testing_manager.expected_trace_name = None
 
         @wraps(func)
         def sync_wrapper(*args, **kwargs):
@@ -654,6 +662,11 @@ def assert_trace_json(json_path: str):
             )
 
             try:
+                expected_dict = load_trace_data(json_path)
+                if match_trace_name:
+                    trace_testing_manager.expected_trace_name = expected_dict[
+                        "name"
+                    ]
                 trace_testing_manager.test_name = json_path
                 result = func(*args, **kwargs)
 
@@ -662,7 +675,6 @@ def assert_trace_json(json_path: str):
                 actual_dict = loop.run_until_complete(
                     trace_testing_manager.wait_for_test_dict()
                 )
-                expected_dict = load_trace_data(json_path)
 
                 # Store trace for upload (does not mutate)
                 _store_trace_for_upload(actual_dict)
@@ -676,6 +688,7 @@ def assert_trace_json(json_path: str):
             finally:
                 trace_testing_manager.test_name = None
                 trace_testing_manager.test_dict = None
+                trace_testing_manager.expected_trace_name = None
 
         if inspect.iscoroutinefunction(func):
             return async_wrapper
