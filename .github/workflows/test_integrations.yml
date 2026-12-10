@@ -88,18 +88,16 @@ jobs:
           virtualenvs-create: true
           virtualenvs-in-project: true
 
-      - name: Install Dependencies
-        run: |
-          poetry install --no-interaction --no-root --only main
-          poetry install --with integrations
-          poetry run pip install -U crewai
-          # Pin to pydantic-ai-slim[openai] to avoid the meta-package's
-          # mistral extra (mistralai is currently quarantined on PyPI;
-          # see comment in pyproject.toml integrations group).
-          poetry run pip install -U "pydantic-ai-slim[openai]"
-
       - name: Install Project
         run: poetry install --no-interaction --only main
+
+      - name: Install CrewAI
+        # Use compatible OpenTelemetry packages and wrapt for CrewAI's tracing hooks.
+        run: |
+          poetry run pip install "crewai==1.15.49" "wrapt==2.5.2" "click<8.4" \
+            "opentelemetry-instrumentation-asgi==0.67b1" \
+            "opentelemetry-exporter-otlp-proto-grpc==1.46.1"
+          poetry run pip check
 
       - name: Run CrewAI Tests
         if: ${{ env.OPENAI_API_KEY != '' }}
@@ -178,7 +176,8 @@ jobs:
         run: |
           poetry install --no-interaction --no-root --only main
           poetry install --with integrations
-          poetry run pip install -U llama-index
+          poetry run pip install "llama-index==0.14.26" \
+            "llama-index-instrumentation==0.6.0" "llama-index-workflows==2.26.1"
 
       - name: Run LlamaIndex Tests
         if: ${{ env.OPENAI_API_KEY != '' }}

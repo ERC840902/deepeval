@@ -326,6 +326,22 @@ def assert_json_object_structure(
         return True
 
     def _compare(actual: Any, expected: Any, path: str = "root") -> bool:
+        # Tool outputs may be serialized JSON or structured values.
+        if (
+            ".toolsCalled[" in path or path.startswith("root.toolSpans[")
+        ) and path.endswith(".output"):
+            try:
+                if isinstance(expected, (dict, list)) and isinstance(
+                    actual, str
+                ):
+                    actual = json.loads(actual)
+                elif isinstance(actual, (dict, list)) and isinstance(
+                    expected, str
+                ):
+                    expected = json.loads(expected)
+            except json.JSONDecodeError:
+                pass
+
         # Dict vs Dict
         if isinstance(expected, dict):
             if not isinstance(actual, dict):
